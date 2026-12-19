@@ -39,6 +39,17 @@ Open http://localhost:8080/ to play and http://localhost:8502/ for the dashboard
 - `dashboard_v2.py`: descriptive analytics, visualizations, a chronological Ridge regression baseline for lap-time prediction, and K-means clustering when sufficient sessions are available.
 - Driving-style labels are rule-based, not a trained neural network.
 
+## Offline telemetry tests
+
+The telemetry API rejects negative timings, speeds and event counts, and non-finite numeric race statistics before appending to the CSV. A zero best-lap time remains the browser's sentinel for no recorded lap. Scores may be negative.
+
+```bash
+python -m pip install fastapi httpx
+python -m unittest discover -s tests -v
+```
+
+Tests use a temporary CSV and synthetic requests; no gameplay data or running browser is required.
+
 ## Limitations
 
 This is a local coursework prototype, not a professional simulator. It has no authentication and is not intended to expose the API publicly. Record enough sessions before interpreting the model metrics. Generated telemetry is excluded from version control; no fabricated measurements are bundled.

@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 import csv, json, os, tempfile
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, confloat, conint
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
@@ -14,19 +14,25 @@ FIELDS = ["date", "score", "survival_seconds", "speed", "moves", "best_lap_secon
 app = FastAPI(title="Smart F1 Telemetry API", version="1.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
+# Race statistics are physical quantities or event counts. A zero lap time
+# remains valid because the browser uses it when no completed lap is recorded.
+NonNegativeFloat = confloat(ge=0, allow_inf_nan=False)
+NonNegativeInt = conint(ge=0)
+FiniteFloat = confloat(allow_inf_nan=False)
+
 class Race(BaseModel):
     date: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
-    score: float = 0
-    survival_seconds: float = 0
-    speed: float = 0
-    moves: int = 0
-    best_lap_seconds: float = 0
-    lap_times: list[float] = []
-    collisions: int = 0
-    brake_events: int = 0
-    steering_activity: float = 0
+    score: FiniteFloat = 0
+    survival_seconds: NonNegativeFloat = 0
+    speed: NonNegativeFloat = 0
+    moves: NonNegativeInt = 0
+    best_lap_seconds: NonNegativeFloat = 0
+    lap_times: list[NonNegativeFloat] = Field(default_factory=list)
+    collisions: NonNegativeInt = 0
+    brake_events: NonNegativeInt = 0
+    steering_activity: NonNegativeFloat = 0
     weather: str = "clear"
-    telemetry: list[dict] = []
+    telemetry: list[dict] = Field(default_factory=list)
 
 @app.get("/api/health")
 def health():
